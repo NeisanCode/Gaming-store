@@ -7,6 +7,15 @@ import wesnothImage from '../assets/wesnoth.jpg';
 
 export const games = [
   {
+    id: 'grand-theft-auto-vi',
+    title: 'Grand Theft Auto VI',
+    genre: 'Action-Adventure',
+    price: 69.99,
+    img: 'https://www.rockstargames.com/VI/_next/static/media/Jason_Lucia_Rooftop_landscape.0c6p5do~-8~7..jpg?akim=1&imdensity=1&imwidth=1920',
+    rating: '4.9',
+    desc: 'Explore the sun-soaked streets of Vice City and the wider state of Leonida in Rockstar’s open-world adventure.',
+  },
+  {
     id: 'shattered-pixel-dungeon',
     title: 'Shattered Pixel Dungeon',
     genre: 'Roguelike',

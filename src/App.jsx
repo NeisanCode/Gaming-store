@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Checkout from './components/Checkout.jsx';
 import Library from './components/Library.jsx';
 import Success from './components/Success.jsx';
@@ -47,7 +47,15 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen">
+    <div className={`relative isolate min-h-screen ${game ? 'checkout-scene' : 'bg-background'}`}>
+      {game && (
+        <div
+          key={game.id}
+          className="game-backdrop"
+          style={{ backgroundImage: `url("${game.img}")` }}
+          aria-hidden="true"
+        />
+      )}
       <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <a href="#" className="flex items-center gap-2 font-bold tracking-tight">
@@ -61,8 +69,10 @@ export default function App() {
           </span>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-10">{currentView}</main>
-      <footer className="border-t py-6 text-center text-xs text-muted-foreground">
+      <main className="relative z-[1] mx-auto max-w-6xl px-4 py-10">
+        <div key={route || 'library'} className="route-transition">{currentView}</div>
+      </main>
+      <footer className="relative z-[1] border-t py-6 text-center text-xs text-muted-foreground">
         Screenshots belong to their respective open-source projects (GitHub). Prices are for demo
         purposes only.
       </footer>
