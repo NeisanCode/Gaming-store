@@ -31,6 +31,7 @@ function formatPhone(value, country) {
 }
 
 function changePhoneCountry(value, previousCountry, nextCountry) {
+  if (!hasPhoneNumber(value, previousCountry)) return '';
   const previousFormat = phoneFormats[previousCountry] || phoneFormats.Autre;
   let digits = value.replace(/\D/g, '');
   if (previousFormat.code && digits.startsWith(previousFormat.code)) digits = digits.slice(previousFormat.code.length);
@@ -91,7 +92,19 @@ export default function Checkout({ game, onSuccess }) {
     if (touched[key]) setErrors((current) => ({ ...current, [key]: validate(key, value, form.phoneCountry) }));
     if (key === 'phoneCountry' && touched.phone) setErrors((current) => ({ ...current, phone: validate('phone', phoneForCountry, value) }));
   };
-  const props = (key) => ({ value: form[key], onChange: (e) => update(key, e.target.value), onBlur: () => { setTouched((current) => ({ ...current, [key]: true })); setErrors((current) => ({ ...current, [key]: validate(key, form[key], form.phoneCountry) })); } });
+  const props = (key) => ({
+    value: form[key],
+    onChange: (e) => update(key, e.target.value),
+    onFocus: key === 'phone' ? () => {
+      if (!form.phone.trim()) update('phone', '');
+    } : undefined,
+    onBlur: () => {
+      const value = key === 'phone' && !hasPhoneNumber(form.phone, form.phoneCountry) ? '' : form[key];
+      if (key === 'phone' && !value) setForm((current) => ({ ...current, phone: '' }));
+      setTouched((current) => ({ ...current, [key]: true }));
+      setErrors((current) => ({ ...current, [key]: validate(key, value, form.phoneCountry) }));
+    },
+  });
   const submit = (event) => {
     event.preventDefault(); const next = {};
     ['name', 'email', 'address', 'city', 'zip', 'card', 'cvc'].forEach((key) => { const error = validate(key, form[key], form.phoneCountry); if (error || !form[key].trim()) next[key] = error || 'Ce champ est obligatoire.'; });
