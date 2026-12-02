@@ -30,22 +30,25 @@ function formatPhone(value, country) {
   return `+${format.code}${parts.length ? ` ${parts.join(' ')}` : ' '}`;
 }
 
-function changePhoneCountry(value, previousCountry, nextCountry) {
-  if (!hasPhoneNumber(value, previousCountry)) return '';
-  const previousFormat = phoneFormats[previousCountry] || phoneFormats.Autre;
+function nationalDigits(value, country) {
+  const format = phoneFormats[country] || phoneFormats.Autre;
   let digits = value.replace(/\D/g, '');
-  if (previousFormat.code && digits.startsWith(previousFormat.code)) digits = digits.slice(previousFormat.code.length);
+  if (format.code && digits.startsWith(format.code)) digits = digits.slice(format.code.length);
+  return digits;
+}
+
+function changePhoneCountry(value, previousCountry, nextCountry) {
+  const digits = nationalDigits(value, previousCountry);
+  if (!digits) return '';
   return formatPhone(digits, nextCountry);
 }
 
 function hasPhoneNumber(value, country) {
-  const format = phoneFormats[country] || phoneFormats.Autre;
-  const digits = value.replace(/\D/g, '');
-  return format.code ? digits !== format.code : Boolean(digits);
+  return nationalDigits(value, country).length > 0;
 }
 
-function Field({ label, name, error, children, ...props }) {
-  return <div className="space-y-2">
+function Field({ label, name, error, className = '', children, ...props }) {
+  return <div className={`space-y-2 ${className}`}>
     <Label htmlFor={name}>{label} <span className="text-destructive" aria-hidden="true">*</span></Label>
     {children || <Input id={name} name={name} required aria-invalid={Boolean(error)} aria-describedby={error ? `${name}-error` : undefined} className={error ? 'border-destructive' : ''} {...props} />}
     {error && <p id={`${name}-error`} className="text-xs text-destructive">{error}</p>}
@@ -119,7 +122,7 @@ export default function Checkout({ game, onSuccess }) {
   return <div>
     <nav className="mb-6 flex items-center gap-2 text-sm text-muted-foreground" aria-label="Fil d’Ariane"><a href="#" className="hover:text-foreground">Bibliothèque</a><span>/</span><span className="text-foreground">{game.title}</span><span>/</span><span className="text-foreground">Commande</span></nav>
     <div className="grid gap-6 lg:grid-cols-[1fr_360px]"><Card className="checkout-panel"><CardHeader><CardTitle className="text-2xl">Commande</CardTitle><CardDescription>Saisissez vos coordonnées pour finaliser l’achat.</CardDescription></CardHeader><form onSubmit={submit} noValidate><CardContent className="space-y-6">
-      <section className="space-y-4"><h4 className="text-sm font-semibold">Coordonnées</h4><div className="grid gap-4 sm:grid-cols-2"><Field label="Nom complet" name="name" error={errors.name} placeholder="Jean Dupont" autoComplete="name" {...props('name')} /><Field label="E-mail" name="email" type="email" error={errors.email} placeholder="jean.dupont@exemple.fr" autoComplete="email" {...props('email')} /><Field label="Téléphone" name="phone" error={errors.phone}><div className="flex flex-col gap-2 sm:flex-row"><Select id="phoneCountry" aria-label="Indicatif téléphonique" value={form.phoneCountry} className="w-full shrink-0 sm:w-32" onChange={(e) => update('phoneCountry', e.target.value)}>{Object.entries(phoneFormats).map(([country, format]) => <option key={country} value={country}>{format.code ? `${country} (+${format.code})` : country}</option>)}</Select><Input id="phone" name="phone" type="tel" inputMode="tel" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'phone-error' : undefined} className={`min-w-0 flex-1 ${errors.phone ? 'border-destructive' : ''}`} autoComplete="tel" placeholder={phoneFormat.placeholder} {...props('phone')} /></div></Field></div></section><Separator />
+      <section className="space-y-4"><h4 className="text-sm font-semibold">Coordonnées</h4><div className="grid gap-4 sm:grid-cols-2"><Field label="Nom complet" name="name" error={errors.name} placeholder="Jean Dupont" autoComplete="name" {...props('name')} /><Field label="E-mail" name="email" type="email" error={errors.email} placeholder="jean.dupont@exemple.fr" autoComplete="email" {...props('email')} /><Field label="Téléphone" name="phone" error={errors.phone} className="sm:col-span-2"><div className="flex flex-col gap-2 sm:flex-row"><Select id="phoneCountry" aria-label="Indicatif téléphonique" value={form.phoneCountry} className="w-full shrink-0 sm:w-52" onChange={(e) => update('phoneCountry', e.target.value)}>{Object.entries(phoneFormats).map(([country, format]) => <option key={country} value={country}>{format.code ? `${country} (+${format.code})` : country}</option>)}</Select><Input id="phone" name="phone" type="tel" inputMode="tel" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'phone-error' : undefined} className={`min-w-0 flex-1 ${errors.phone ? 'border-destructive' : ''}`} autoComplete="tel" placeholder={phoneFormat.placeholder} {...props('phone')} /></div></Field></div></section><Separator />
       <section className="space-y-4"><h4 className="text-sm font-semibold">Adresse de facturation</h4><Field label="Adresse" name="address" error={errors.address} placeholder="12 rue de la Paix" autoComplete="street-address" {...props('address')} /><div className="grid gap-4 sm:grid-cols-2"><Field label="Ville" name="city" error={errors.city} placeholder="Paris" {...props('city')} /><Field label="Code postal" name="zip" error={errors.zip} placeholder="75002" {...props('zip')} /></div></section><Separator />
       <section className="space-y-4"><h4 className="text-sm font-semibold">Paiement</h4><Field label="Numéro de carte" name="card" error={errors.card} placeholder="1234 5678 9012 3456" inputMode="numeric" autoComplete="cc-number" {...props('card')} /><div className="grid gap-4 sm:grid-cols-2"><Field label="Date d’expiration" name="exp" error={errors.exp}><div className="relative"><Input id="exp" name="exp" type="text" inputMode="numeric" autoComplete="cc-exp" placeholder="JJ/MM/AAAA" required {...props('exp')} aria-invalid={Boolean(errors.exp)} className={`pr-11 ${errors.exp ? 'border-destructive' : ''}`} /><input ref={expiryPickerRef} type="date" tabIndex={-1} aria-hidden="true" className="expiry-picker-native" min={new Date().toISOString().slice(0, 10)} value={/^\d{2}\/\d{2}\/\d{4}$/.test(form.exp) ? `${form.exp.slice(6)}-${form.exp.slice(3, 5)}-${form.exp.slice(0, 2)}` : ''} onChange={(e) => { const [y, m, d] = e.target.value.split('-'); if (y && m && d) update('exp', `${d}/${m}/${y}`); }} /><button type="button" className="expiry-picker-button" aria-label="Choisir la date d’expiration" onClick={() => expiryPickerRef.current?.showPicker?.()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01" strokeLinecap="round" /></svg></button></div></Field><Field label="CVC" name="cvc" error={errors.cvc} placeholder="123" inputMode="numeric" autoComplete="cc-csc" {...props('cvc')} /></div></section>
     </CardContent><CardFooter className="flex-col items-stretch gap-3"><Button type="submit" size="lg">Payer {money(game.price)}</Button><p className="text-center text-xs text-muted-foreground">Commande de démonstration : aucun paiement réel n’est effectué et aucune donnée n’est enregistrée.</p></CardFooter></form></Card>
