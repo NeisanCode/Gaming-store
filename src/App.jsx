@@ -65,7 +65,7 @@ export default function App() {
             GameStation
           </a>
           <span className="hidden text-sm text-muted-foreground sm:block">
-            Indie &amp; open-source games
+            Jeux indépendants et open source
           </span>
         </div>
       </header>
@@ -73,8 +73,8 @@ export default function App() {
         <div key={route || 'library'} className="route-transition">{currentView}</div>
       </main>
       <footer className="relative z-[1] border-t py-6 text-center text-xs text-muted-foreground">
-        Screenshots belong to their respective open-source projects (GitHub). Prices are for demo
-        purposes only.
+        Les captures d’écran appartiennent à leurs projets open source respectifs (GitHub). Les prix
+        sont donnés à titre de démonstration uniquement.
       </footer>
     </div>
   );

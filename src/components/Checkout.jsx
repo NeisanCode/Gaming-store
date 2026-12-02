@@ -39,13 +39,13 @@ function Field({ label, name, error, className, children, ...props }) {
 
 function validateContactField(key, value) {
   if (key === 'email' && !/^\S+@\S+\.\S+$/.test(value)) {
-    return 'Enter a valid email address.';
+    return 'Saisissez une adresse e-mail valide.';
   }
   if (key === 'phone' && value) {
     const digits = value.replace(/\D/g, '');
-    if (digits.length < 7 || digits.length > 15) return 'Enter a valid phone number.';
+    if (digits.length < 7 || digits.length > 15) return 'Saisissez un numéro de téléphone valide.';
   }
-  if (key === 'phone' && !value) return 'Enter a valid phone number.';
+  if (key === 'phone' && !value) return 'Saisissez un numéro de téléphone valide.';
   return '';
 }
 
@@ -95,16 +95,16 @@ export default function Checkout({ game, onSuccess }) {
     event.preventDefault();
     const nextErrors = {};
 
-    if (form.name.trim().length < 2) nextErrors.name = 'Please enter your full name.';
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) nextErrors.email = 'Enter a valid email address.';
+    if (form.name.trim().length < 2) nextErrors.name = 'Saisissez votre nom complet.';
+    if (!/^\S+@\S+\.\S+$/.test(form.email)) nextErrors.email = 'Saisissez une adresse e-mail valide.';
     const phoneDigits = form.phone.replace(/\D/g, '');
-    if (phoneDigits.length < 7 || phoneDigits.length > 15) nextErrors.phone = 'Enter a valid phone number.';
-    if (form.address.trim().length < 4) nextErrors.address = 'Enter your billing address.';
-    if (form.city.trim().length < 2) nextErrors.city = 'Enter your city.';
-    if (form.zip.trim().length < 3) nextErrors.zip = 'Enter a postal code.';
-    if (!form.country) nextErrors.country = 'Select a country.';
+    if (phoneDigits.length < 7 || phoneDigits.length > 15) nextErrors.phone = 'Saisissez un numéro de téléphone valide.';
+    if (form.address.trim().length < 4) nextErrors.address = 'Saisissez votre adresse de facturation.';
+    if (form.city.trim().length < 2) nextErrors.city = 'Saisissez votre ville.';
+    if (form.zip.trim().length < 3) nextErrors.zip = 'Saisissez un code postal.';
+    if (!form.country) nextErrors.country = 'Sélectionnez un pays.';
     if (form.card.replace(/\s/g, '').length !== 16) {
-      nextErrors.card = 'Card number must have 16 digits.';
+      nextErrors.card = 'Le numéro de carte doit comporter 16 chiffres.';
     }
     const expiry = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(form.exp);
     const expiryDate = expiry ? new Date(Date.UTC(Number(expiry[3]), Number(expiry[2]) - 1, Number(expiry[1]))) : null;
@@ -115,8 +115,8 @@ export default function Checkout({ game, onSuccess }) {
     const expiryIso = expiry ? `${expiry[3]}-${expiry[2]}-${expiry[1]}` : '';
     const today = new Date();
     const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-    if (!validExpiry || expiryIso < todayIso) nextErrors.exp = 'Choose a valid date that has not passed.';
-    if (form.cvc.length < 3) nextErrors.cvc = '3–4 digits.';
+    if (!validExpiry || expiryIso < todayIso) nextErrors.exp = 'Choisissez une date valide qui n’est pas déjà passée.';
+    if (form.cvc.length < 3) nextErrors.cvc = '3 à 4 chiffres.';
 
     setErrors(nextErrors);
     setTouched(Object.fromEntries(Object.keys(form).map((key) => [key, true])));
@@ -132,37 +132,80 @@ export default function Checkout({ game, onSuccess }) {
 
   return (
     <div>
-      <nav className="mb-6 flex items-center gap-2 text-sm text-muted-foreground" aria-label="Breadcrumb">
-        <a href="#" className="hover:text-foreground">Library</a>
+      <nav className="mb-6 flex items-center gap-2 text-sm text-muted-foreground" aria-label="Fil d’Ariane">
+        <a href="#" className="hover:text-foreground">Bibliothèque</a>
         <span>/</span>
         <span className="text-foreground">{game.title}</span>
         <span>/</span>
-        <span className="text-foreground">Checkout</span>
+        <span className="text-foreground">Commande</span>
       </nav>
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <Card className="checkout-panel">
           <CardHeader>
-            <CardTitle className="text-2xl">Checkout</CardTitle>
-            <CardDescription>Enter your details to complete the purchase.</CardDescription>
+            <CardTitle className="text-2xl">Commande</CardTitle>
+            <CardDescription>Saisissez vos coordonnées pour finaliser l’achat.</CardDescription>
           </CardHeader>
           <form onSubmit={submit} noValidate>
             <CardContent className="space-y-6">
               <div className="space-y-4">
                 <h4 className="text-sm font-semibold">Contact</h4>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Full name" name="name" error={errors.name} autoComplete="name" {...fieldProps('name')} />
-                  <Field label="Email" name="email" type="email" error={errors.email} autoComplete="email" {...fieldProps('email')} />
-                  <Field label="Phone" name="phone" type="tel" inputMode="tel" error={errors.phone} autoComplete="tel" placeholder="+1 555 123 4567" {...fieldProps('phone')} />
+                  <Field
+                    label="Nom complet"
+                    name="name"
+                    error={errors.name}
+                    placeholder="Jean Dupont"
+                    autoComplete="name"
+                    {...fieldProps('name')}
+                  />
+                  <Field
+                    label="E-mail"
+                    name="email"
+                    type="email"
+                    error={errors.email}
+                    placeholder="jean.dupont@exemple.fr"
+                    autoComplete="email"
+                    {...fieldProps('email')}
+                  />
+                  <Field
+                    label="Téléphone"
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    error={errors.phone}
+                    autoComplete="tel"
+                    placeholder="+33 6 12 34 56 78"
+                    {...fieldProps('phone')}
+                  />
                 </div>
               </div>
               <Separator />
               <div className="space-y-4">
-                <h4 className="text-sm font-semibold">Billing address</h4>
-                <Field label="Address" name="address" error={errors.address} autoComplete="street-address" {...fieldProps('address')} />
+                <h4 className="text-sm font-semibold">Adresse de facturation</h4>
+                <Field
+                  label="Adresse"
+                  name="address"
+                  error={errors.address}
+                  placeholder="12 rue de la Paix"
+                  autoComplete="street-address"
+                  {...fieldProps('address')}
+                />
                 <div className="grid gap-4 sm:grid-cols-3">
-                  <Field label="City" name="city" error={errors.city} {...fieldProps('city')} />
-                  <Field label="Postal code" name="zip" error={errors.zip} {...fieldProps('zip')} />
-                  <Field label="Country" name="country" error={errors.country}>
+                  <Field
+                    label="Ville"
+                    name="city"
+                    error={errors.city}
+                    placeholder="Paris"
+                    {...fieldProps('city')}
+                  />
+                  <Field
+                    label="Code postal"
+                    name="zip"
+                    error={errors.zip}
+                    placeholder="75002"
+                    {...fieldProps('zip')}
+                  />
+                  <Field label="Pays" name="country" error={errors.country}>
                     <Select
                       id="country"
                       value={form.country}
@@ -173,8 +216,8 @@ export default function Checkout({ game, onSuccess }) {
                       onBlur={() => setTouched((current) => ({ ...current, country: true }))}
                       className={errors.country ? 'border-destructive' : ''}
                     >
-                      <option value="">Select…</option>
-                      {['Congo', 'France', 'Belgium', 'Canada', 'United States', 'United Kingdom', 'Other'].map((country) => (
+                      <option value="">Sélectionnez un pays…</option>
+                      {['Congo', 'France', 'Belgique', 'Canada', 'États-Unis', 'Royaume-Uni', 'Autre'].map((country) => (
                         <option key={country}>{country}</option>
                       ))}
                     </Select>
@@ -183,9 +226,9 @@ export default function Checkout({ game, onSuccess }) {
               </div>
               <Separator />
               <div className="space-y-4">
-                <h4 className="text-sm font-semibold">Payment</h4>
+                <h4 className="text-sm font-semibold">Paiement</h4>
                 <Field
-                  label="Card number"
+                  label="Numéro de carte"
                   name="card"
                   error={errors.card}
                   placeholder="1234 5678 9012 3456"
@@ -195,7 +238,7 @@ export default function Checkout({ game, onSuccess }) {
                 />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field
-                    label="Expiry date"
+                    label="Date d’expiration"
                     name="exp"
                     error={errors.exp}
                   >
@@ -206,7 +249,7 @@ export default function Checkout({ game, onSuccess }) {
                         type="text"
                         inputMode="numeric"
                         autoComplete="cc-exp"
-                        placeholder="DD/MM/YYYY"
+                        placeholder="JJ/MM/AAAA"
                         required
                         value={form.exp}
                         onChange={(event) => updateField('exp', event.target.value)}
@@ -233,7 +276,7 @@ export default function Checkout({ game, onSuccess }) {
                       <button
                         type="button"
                         className="expiry-picker-button"
-                        aria-label="Choose expiry month"
+                        aria-label="Choisir le mois d’expiration"
                         onClick={() => {
                           const picker = expiryPickerRef.current;
                           if (picker?.showPicker) picker.showPicker();
@@ -260,9 +303,10 @@ export default function Checkout({ game, onSuccess }) {
               </div>
             </CardContent>
             <CardFooter className="flex-col items-stretch gap-3">
-              <Button type="submit" size="lg">Pay {money(game.price)}</Button>
+              <Button type="submit" size="lg">Payer {money(game.price)}</Button>
               <p className="text-center text-xs text-muted-foreground">
-                Demo checkout: no real payment is processed and nothing is stored.
+                Commande de démonstration : aucun paiement réel n’est effectué et aucune donnée n’est
+                enregistrée.
               </p>
             </CardFooter>
           </form>
@@ -277,11 +321,11 @@ export default function Checkout({ game, onSuccess }) {
           <CardContent className="space-y-3 text-sm">
             <Separator />
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Subtotal</span>
+              <span className="text-muted-foreground">Sous-total</span>
               <span>{money(game.price)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Tax</span>
+              <span className="text-muted-foreground">Taxes</span>
               <span>$0.00</span>
             </div>
             <div className="flex justify-between text-base font-semibold">

@@ -22,18 +22,19 @@ export default function Success({ order, onBackToLibrary }) {
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 text-2xl text-emerald-600">
             ✓
           </div>
-          <CardTitle className="pt-2 text-2xl">Purchase successful!</CardTitle>
+          <CardTitle className="pt-2 text-2xl">Achat réussi !</CardTitle>
           <CardDescription>
-            Thank you, {order.name}. {game.title} has been added to your library.
+            Merci, {order.name}. {game.title} a été ajouté à votre bibliothèque.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Alert className="text-left">
-            A receipt for {money(game.price)} was sent to {order.email} (card ending {order.last4}).
+            Un reçu d’un montant de {money(game.price)} a été envoyé à {order.email} (carte se
+            terminant par {order.last4}).
           </Alert>
         </CardContent>
         <CardFooter className="justify-center">
-          <Button onClick={onBackToLibrary}>Back to library</Button>
+          <Button onClick={onBackToLibrary}>Retour à la bibliothèque</Button>
         </CardFooter>
       </Card>
     </div>

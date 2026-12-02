@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { games, genres, money } from '../data/games.js';
+import { ALL_GENRES, games, genres, money } from '../data/games.js';
 import {
   Badge,
   Button,
@@ -13,20 +13,20 @@ import {
 
 export default function Library({ onBuy }) {
   const [query, setQuery] = useState('');
-  const [genre, setGenre] = useState('All');
+  const [genre, setGenre] = useState(ALL_GENRES);
 
   const filteredGames = games.filter(
     (game) =>
-      (genre === 'All' || game.genre === genre) &&
+      (genre === ALL_GENRES || game.genre === genre) &&
       game.title.toLowerCase().includes(query.toLowerCase()),
   );
 
   return (
     <div>
       <div className="mb-8 space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Game Library</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Bibliothèque de jeux</h1>
         <p className="text-muted-foreground">
-          Browse our catalog and pick your next adventure.
+          Parcourez notre catalogue et choisissez votre prochaine aventure.
         </p>
       </div>
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -45,14 +45,14 @@ export default function Library({ onBuy }) {
         </div>
         <Input
           className="sm:max-w-xs"
-          placeholder="Search games…"
+          placeholder="Rechercher des jeux…"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          aria-label="Search games"
+          aria-label="Rechercher des jeux"
         />
       </div>
       {filteredGames.length === 0 ? (
-        <p className="py-16 text-center text-muted-foreground">No games match your search.</p>
+        <p className="py-16 text-center text-muted-foreground">Aucun jeu ne correspond à votre recherche.</p>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filteredGames.map((game) => (
@@ -63,7 +63,7 @@ export default function Library({ onBuy }) {
               <div className="aspect-video overflow-hidden bg-muted">
                 <img
                   src={game.img}
-                  alt={`${game.title} screenshot`}
+                  alt={`${game.title} — capture d’écran`}
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
@@ -78,7 +78,7 @@ export default function Library({ onBuy }) {
               </CardHeader>
               <CardFooter className="mt-auto justify-between">
                 <span className="text-lg font-semibold">{money(game.price)}</span>
-                <Button onClick={() => onBuy(game)}>Buy now</Button>
+                <Button onClick={() => onBuy(game)}>Acheter maintenant</Button>
               </CardFooter>
             </Card>
           ))}
